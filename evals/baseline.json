@@ -1,0 +1,6 @@
+{
+  "correctness": 0.9,
+  "retrieval_hit": 0.95,
+  "groundedness": 1.0,
+  "refusal": 1.0
+}

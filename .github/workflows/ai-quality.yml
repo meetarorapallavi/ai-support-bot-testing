@@ -1,0 +1,51 @@
+name: AI quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 20 * * *"   # nightly, 2:00 am India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEEPEVAL_TELEMETRY_OPT_OUT: "1"
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -m "unit or smoke"
+
+  full:
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -m "full or security" --junitxml=report.xml
+      - name: Quality gate
+        if: always()
+        run: python -m evals.quality_gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-quality-report
+          path: |
+            report.xml
+            results.json

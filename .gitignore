@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.deepeval/
+.venv/
+.env
+results.json
+report*.xml
